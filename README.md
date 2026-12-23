@@ -1,5 +1,7 @@
 # ForenseLab · srv-prod-01
 
+**En línea (PWA): <https://sergarb1.github.io/forense-lab/>**
+
 Práctica forense **real** en el navegador, al estilo de SQLab pero para el
 enunciado de `EnunciadoYEjemplosPracticaForense/`.
 
@@ -12,6 +14,15 @@ enunciado de `EnunciadoYEjemplosPracticaForense/`.
   deslizante. La consola es la consola serie de la VM, no un simulador de texto.
 
 ## Cómo abrirla
+
+### 0. En línea (GitHub Pages)
+
+<https://sergarb1.github.io/forense-lab/>
+
+Abre el enlace, espera al arranque y pulsa **Instalar** (o el menú del
+navegador) para quedarte la PWA. Cada push a `main` vuelve a desplegarla
+automáticamente con Actions (`.github/workflows/pages.yml`), que publica
+la carpeta `site/`. El HTML único y `build/` **no** se publican.
 
 ### 1. Un solo archivo HTML (sin servidor)
 
