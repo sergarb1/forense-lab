@@ -5,7 +5,7 @@
    mano: vuelve a ejecutar ese script si cambia el contenido del sitio. */
 "use strict";
 
-const CACHE = "forenselab-79b4188ccf";
+const CACHE = "forenselab-37569d33ce";
 
 /* 31 ficheros: la web, las prácticas y la VM completa. */
 const CORE = [

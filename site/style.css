@@ -28,6 +28,7 @@ body {
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
+  display: flex; flex-direction: column;
 }
 .mono, .terminal, code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
 .small { font-size: .8rem; }
@@ -57,6 +58,32 @@ body {
 }
 .chip.done { background: rgba(60,200,130,.16); border-color: rgba(60,200,130,.45); color: #9fe9c4; }
 
+/* ---------- Barra de práctica actual (toca para cambiar) ---------- */
+.practice-bar {
+  display: flex; align-items: center; gap: .6rem; width: 100%;
+  font: inherit; text-align: left; cursor: pointer;
+  background: linear-gradient(180deg, #141c3d, #101736);
+  color: #eef1fb; border: 0; border-bottom: 1px solid #232d55;
+  padding: .45rem .8rem; touch-action: manipulation;
+}
+.practice-bar:active { background: #1a2450; }
+.pb-icon { font-size: 1.05rem; flex-shrink: 0; }
+.pb-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pb-cat {
+  font-size: .6rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .08em; color: #8fb4ff;
+}
+.pb-title {
+  font-size: .84rem; font-weight: 700; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.pb-change {
+  flex-shrink: 0; font-size: .72rem; font-weight: 700; color: #c3d0ff;
+  background: rgba(96,132,255,.16); border: 1px solid rgba(96,132,255,.35);
+  border-radius: 999px; padding: .3rem .6rem; white-space: nowrap;
+}
+.pb-arrow { display: inline-block; }
+
 /* ---------- Buttons ---------- */
 .btn {
   font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
@@ -73,7 +100,7 @@ body {
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ---------- Layout ---------- */
-.layout { height: calc(100dvh - 55px); display: flex; position: relative; overflow: hidden; }
+.layout { flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden; }
 
 .terminal-wrap {
   flex: 1; min-width: 0; display: flex; flex-direction: column;
@@ -148,6 +175,30 @@ body {
 /* Vista compacta cuando el alumno ya empezó: solo la regla */
 .intro.compact { padding: .45rem .6rem; font-size: .76rem; margin-bottom: .7rem; }
 .intro.compact p:first-of-type { display: none; }
+
+/* ---------- Trucos y consejos ---------- */
+.tips {
+  border: 1px dashed #c9d2f5; border-radius: 12px;
+  background: #f7f9ff; margin-bottom: .85rem; overflow: hidden;
+}
+.tips-toggle {
+  width: 100%; font: inherit; font-size: .8rem; font-weight: 700; text-align: left;
+  background: none; border: 0; padding: .6rem .75rem; cursor: pointer;
+  color: var(--brand); display: flex; align-items: center; gap: .45rem;
+}
+.tips-toggle .chev { margin-left: auto; transition: transform .15s; }
+.tips.open .tips-toggle .chev { transform: rotate(180deg); }
+.tips-body { padding: 0 .9rem .75rem; }
+.tips-body ul { margin: .15rem 0 0; padding-left: 1.1rem; }
+.tips-body li { font-size: .78rem; color: #475069; margin-bottom: .35rem; line-height: 1.45; }
+.tips-body code { background: #fff; border: 1px solid #d7def7; border-radius: 4px; padding: 0 .25rem; font-size: .74rem; }
+
+/* ---------- Pistas progresivas ---------- */
+.hint-p { margin: .3rem 0; }
+.hint-p:first-child { margin-top: 0; }
+.hint-p:last-child { margin-bottom: 0; }
+.hint-p.strong { font-weight: 600; }
+.btn-hint[data-more]::after { content: " →"; }
 
 .reto {
   border: 1px solid var(--line); border-radius: 13px; background: #fff;
@@ -261,7 +312,7 @@ body {
      (.layout va en horizontal: la altura va aparte, no en flex-basis) */
   .layout.panel-open .terminal-wrap {
     flex: 1; min-height: 0;
-    height: calc(100dvh - 55px - 60dvh);
+    height: calc(100% - 60dvh);
   }
   .layout.panel-open .terminal { font-size: .72rem; padding-bottom: .5rem; }
   /* Con los retos abiertos no hace falta escribir: se oculta la barra
@@ -326,3 +377,17 @@ body {
 .pc-title { font-size: .92rem; font-weight: 700; }
 .pc-meta { font-size: .7rem; color: var(--muted); }
 .pc-desc { font-size: .76rem; color: var(--muted); line-height: 1.4; }
+.pc-bar { display: block; height: 6px; border-radius: 999px; background: #eef0f4; overflow: hidden; margin-top: .35rem; }
+.pc-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5a78ff, #2d3a8f); }
+.pc-bar.done i { background: linear-gradient(90deg, #4ec99a, #176b45); }
+.pc-cta {
+  justify-self: start; font-size: .74rem; font-weight: 800; color: var(--brand);
+  background: var(--brand-soft); border: 1px solid #c9d2f5;
+  border-radius: 999px; padding: .25rem .65rem; margin-top: .3rem;
+}
+.practice-card.active .pc-cta { background: var(--brand); color: #fff; border-color: var(--brand); }
+.practice-card.done-all .pc-cta { background: var(--ok-soft); color: var(--ok); border-color: #9ad9bd; }
+.pc-now {
+  font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+  color: #fff; background: var(--brand); border-radius: 999px; padding: .16rem .5rem;
+}

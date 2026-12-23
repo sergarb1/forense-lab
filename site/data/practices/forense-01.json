@@ -6,6 +6,7 @@
   "category": "Forense",
   "level": "Intermedio",
   "duration": "20 min",
+  "icon": "🔍",
   "summary": "Logs reales de un servidor: borrado de datos, caídas y cadena de custodia.",
   "hostname": "srv-prod-01",
   "panelTitle": "Retos del caso",
@@ -13,6 +14,13 @@
   "intro": "<p><strong>Caso:</strong> el servidor <code>srv-prod-01</code> sufrió un incidente el 15/12/2026. Toca los comandos del terminal, lee la salida y elige la respuesta: <strong>no hace falta escribir nada</strong>.</p>",
   "rule": "no edites ni borres los logs. Solo lectura.",
   "doneMessage": "Has identificado al autor del borrado, las caídas y la huella de la evidencia.",
+  "tips": [
+    "<code>grep -i</code> busca sin distinguir mayúsculas; <code>-E</code> admite alternativas: <code>grep -iE \"shutdown|reboot\"</code>.",
+    "<code>2>/dev/null</code> oculta los errores de permisos al buscar con <code>find</code>.",
+    "<code>tail -30</code> se queda con las últimas 30 líneas: ideal para sesiones SSH largas.",
+    "Si dudas por dónde empezar: <code>ls -la /var/log</code> y abre lo que parezca un log.",
+    "La respuesta está literalmente en el log: copia el texto tal cual aparece."
+  ],
   "quick": [
     { "label": "ls /var/log", "cmd": "ls -la /var/log" },
     { "label": "Buscar NoBorrar", "cmd": "grep -i \"noborrar\" /var/log/auth.log" },
@@ -28,7 +36,10 @@
       "title": "1 · ¿Quién borró NoBorrar?",
       "tag": "Pérdida de datos",
       "desc": "La carpeta <code>/opt/datos_criticos/NoBorrar</code> desapareció. Saca del log real el usuario, la hora, la IP de origen y el comando exacto.",
-      "hint": "Busca una línea de <code>sudo</code> con <code>COMMAND=/usr/bin/rm -rf</code> en <code>/var/log/auth.log</code>. La IP está en la línea <code>Accepted … for carlos.ruiz</code> de <code>sshd</code>.",
+      "hints": [
+        "En <code>auth.log</code>, cada <code>sudo</code> deja una línea con el comando completo (<code>COMMAND=…</code>). Busca quién lanzó <code>rm</code>.",
+        "Prueba <code>grep \"COMMAND=/usr/bin/rm\" /var/log/auth.log</code>: ahí salen usuario, hora y TTY. La IP está en la línea <code>Accepted … for &lt;ese usuario&gt;</code> de <code>sshd</code>."
+      ],
       "solution": "<strong>{{answers.borrado.usuario}}</strong> borró <code>/opt/datos_criticos/NoBorrar</code> a las <strong>{{answers.borrado.hora}}</strong> desde <strong>{{answers.borrado.ip}}</strong> con <code>{{answers.borrado.comando}}</code>. Prueba: la línea <code>sudo: {{answers.borrado.usuario}} : TTY=pts/0 … COMMAND=/usr/bin/rm -rf …</code> en <code>auth.log</code>, la conexión SSH previa desde esa IP y su <code>.bash_history</code>.",
       "fields": [
         {
@@ -67,7 +78,10 @@
       "title": "2 · Caídas y apagado ordenado",
       "tag": "Alta disponibilidad",
       "desc": "Hubo dos cortes abruptos y un reinicio limpio. Indica quién tenía sesión SSH abierta en cada corte y quién hizo el apagado ordenado (autor y hora).",
-      "hint": "Un apagado limpio deja <code>Shutting down</code> en <code>syslog</code> y <code>session closed</code> en <code>auth.log</code>. Tras un corte abrupto no hay esas líneas y la sesión SSH queda abierta. Compara los bloques <code>Startup finished</code> con lo anterior.",
+      "hints": [
+        "Un apagado limpio deja <code>Shutting down</code> en <code>syslog</code> y <code>session closed</code> en <code>auth.log</code>. Un corte abrupto no deja nada de eso: la sesión queda abierta.",
+        "Ordena los eventos: para cada <code>Startup finished</code>, mira qué sesión SSH no se cerró antes y si hay líneas de apagado previas. La hora del reinicio limpio está en la línea <code>sudo: … systemctl reboot</code>."
+      ],
       "solution": "<strong>{{answers.apagados.corte1_usuario}}</strong> tenía sesión abierta en el corte abrupto 1 y <strong>{{answers.apagados.corte2_usuario}}</strong> en el corte 2: sus sesiones no tienen <code>session closed</code> y no hay líneas de apagado previas al siguiente arranque. <strong>{{answers.apagados.ordenado_usuario}}</strong> reinició de forma ordenada a las <strong>{{answers.apagados.ordenado_hora}}</strong> con <code>sudo systemctl reboot</code> (después aparecen <code>Shutting down</code> y <code>Rebooting</code> en <code>syslog</code>).",
       "fields": [
         {
@@ -101,7 +115,10 @@
       "title": "3 · Cadena de custodia",
       "tag": "Integridad",
       "desc": "Calcula la huella SHA-256 del log original <code>/var/log/auth.log</code> y elige la correcta para demostrar que la evidencia no se ha alterado.",
-      "hint": "Ejecuta <code>sha256sum /var/log/auth.log</code> y compara los 64 caracteres con las opciones.",
+      "hints": [
+        "Ejecuta <code>sha256sum /var/log/auth.log</code> y compara los 64 caracteres con las opciones.",
+        "Ojo con el primer bloque: el hash <code>99c0…</code> es el de <code>syslog</code>, una evidencia distinta. La tuya empieza por <code>84a4…</code>."
+      ],
       "solution": "El hash real de <code>/var/log/auth.log</code> es <code>{{hashes.auth.log}}</code>. Se obtiene con <code>sha256sum /var/log/auth.log</code>; si cambia un solo byte, el hash cambia por completo. Ojo: el hash de <code>syslog</code> es otro distinto.",
       "fields": [
         {

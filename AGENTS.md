@@ -20,7 +20,9 @@ build/  →  genera  →  site/  →  GitHub Pages  →  https://sergarb1.github
   calculados de lo construido, nunca escritos a mano).
 - **`site/data/practices/<id>.json`** — enunciado, retos y comandos rápidos.
   Escrito a mano, declarativo. El chequeo es `eq` / `contains` / `regex` +
-  `transforms` (ver `site/js/checks.js`).
+  `transforms` (ver `site/js/checks.js`). Cada reto lleva `hints` (2+
+  pistas progresivas: la general y luego la concreta con el comando) y la
+  práctica lleva `tips` (trucos mostrados en la caja 💡) e `icon`.
 - **`site/data/catalog.json`** — orden de las prácticas. Añadir una práctica
   = módulo en `build/scenarios/` + JSON de práctica + línea en el catálogo.
 - **`site/js/*.js`** — módulos clásicos (IIFE) sobre `window.FL`, en este

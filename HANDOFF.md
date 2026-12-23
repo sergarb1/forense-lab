@@ -30,6 +30,13 @@ donde se hacen prácticas de Linux y forense. Tres prácticas publicadas:
 - **Móvil sin teclado**: chips tocables en todos los retos, vista dividida
   terminal-arriba/retos-abajo, objetivos ≥44 px, barra de escritura oculta
   con los retos abiertos.
+- **Cambio de práctica intuitivo**: barra superior siempre visible
+  (`🔍 Forense · Intermedio — ¿Quién borró los datos?  Cambiar ▾`) y
+  selector con icono, badge "En curso", barra de progreso y CTA
+  (Empezar/Continuar/Repasar).
+- **Pistas progresivas y trucos**: `hints` de 2 niveles por reto (la 2ª
+  incluye el comando exacto), pista automática tras 2 fallos y caja
+  "💡 Trucos y consejos" con consejos de uso + trucos de Linux por práctica.
 - Escenarios nuevos verificados **en la VM real** con `build/probe.mjs`.
 
 ## Pendiente / siguiente

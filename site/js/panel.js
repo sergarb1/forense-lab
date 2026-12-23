@@ -11,8 +11,16 @@ window.FL = window.FL || {};
   const C = FL.checks;
 
   let ctx = null;   // {practice, caseData, state, practiceId}
+  const hintStage = {};   // reto → nº de pistas mostradas (no se persiste)
+  let tipsOpen = false;   // los trucos se quedan abiertos entre repintados
 
   const body = () => U.$("#panel-body");
+
+  /** Pistas de un reto: `hints` (progresivas) o el `hint` antiguo. */
+  function hintsOf(challenge) {
+    if (Array.isArray(challenge.hints)) return challenge.hints;
+    return challenge.hint ? [challenge.hint] : [];
+  }
 
   /* ---------------------------------- panel móvil / escritorio ---------- */
 
@@ -57,6 +65,51 @@ window.FL = window.FL || {};
     </div>`;
   }
 
+  /** Caja de trucos: consejos de uso + trucos propios de la práctica. */
+  function tipsHtml(practice) {
+    const generic = [
+      "Toca un <strong>botón rápido</strong> y el comando se ejecuta de verdad en la VM.",
+      "Las respuestas se eligen <strong>tocando</strong>: no hace falta escribir nada.",
+      "Si una respuesta falla, ese campo se pone en rojo: vuelve a la VM y sigue indagando.",
+      "El progreso se guarda solo en este dispositivo.",
+    ];
+    const own = (practice.tips || []).map((t) => U.template(t, { practice }));
+    const items = generic.concat(own).map((t) => `<li>${t}</li>`).join("");
+    return `<div class="tips${tipsOpen ? " open" : ""}">
+      <button type="button" class="tips-toggle" id="tips-toggle" aria-expanded="${tipsOpen}">
+        💡 Trucos y consejos <span class="chev">▾</span>
+      </button>
+      <div class="tips-body" ${tipsOpen ? "" : "hidden"}><ul>${items}</ul></div>
+    </div>`;
+  }
+
+  /** Actualiza solo la caja de pistas de un reto (sin repintar todo). */
+  function paintHint(key) {
+    if (!ctx) return;
+    const challenge = (ctx.practice.challenges || []).find((c) => c.key === key);
+    if (!challenge) return;
+    const hints = hintsOf(challenge);
+    const stage = Math.min(hintStage[key] || 0, hints.length);
+    const tpl = Object.assign({}, ctx.caseData, { practice: ctx.practice });
+
+    const el = U.$("#hint-" + key);
+    if (el) {
+      el.innerHTML = hints.slice(0, stage).map((h, i) =>
+        `<p class="hint-p${i ? " strong" : ""}">${i ? "<strong>Más concreta:</strong> " : ""}${U.template(h, tpl)}</p>`
+      ).join("");
+      el.hidden = stage === 0;
+    }
+
+    const btn = body().querySelector(`[data-hint="${key}"]`);
+    if (btn) {
+      const more = stage < hints.length;
+      btn.textContent = stage === 0 ? "Pista"
+        : more ? `Pista ${stage + 1} de ${hints.length}` : "Sin más pistas";
+      btn.disabled = !more;
+      btn.toggleAttribute("data-more", more && stage > 0);
+    }
+  }
+
   function render() {
     if (!ctx) return;
     const { practice, caseData, state } = ctx;
@@ -74,6 +127,7 @@ window.FL = window.FL || {};
           : ""}
       </div>
       ${all ? `<div class="feedback ok"><strong>Práctica completada.</strong> ${U.template(practice.doneMessage || "", tpl)}</div>` : ""}
+      ${tipsHtml(practice)}
     `;
 
     challenges.forEach((challenge, index) => {
@@ -92,9 +146,9 @@ window.FL = window.FL || {};
         </div>
         <div class="reto-actions">
           <button type="button" class="btn btn-check" data-check="${challenge.key}" ${solved ? "hidden" : ""}>Comprobar</button>
-          <button type="button" class="btn btn-hint" data-hint="${challenge.key}">Pista</button>
+          <button type="button" class="btn btn-hint" data-hint="${challenge.key}" ${solved ? "hidden" : ""}>Pista</button>
         </div>
-        <div class="feedback info" id="hint-${challenge.key}" hidden>${U.template(challenge.hint || "", tpl)}</div>
+        <div class="feedback info" id="hint-${challenge.key}" hidden></div>
         <div class="feedback ${solved ? "ok" : ""}" id="fb-${challenge.key}" ${solved ? "" : "hidden"}>${solved ? "Correcto. " + U.template(challenge.solution || "", tpl) : ""}</div>
       </section>`;
     });
@@ -102,6 +156,7 @@ window.FL = window.FL || {};
     html += `<div class="reset-row"><button type="button" class="link-btn" id="reset-btn">Reiniciar progreso</button></div>`;
     body().innerHTML = html;
     wireEvents();
+    challenges.forEach((c) => { if (!state.solved[c.key]) paintHint(c.key); });
     updateUi();
   }
 
@@ -155,10 +210,24 @@ window.FL = window.FL || {};
     body().querySelectorAll("[data-check]").forEach((btn) =>
       btn.addEventListener("click", () => check(btn.dataset.check)));
 
+    const tipsToggle = U.$("#tips-toggle");
+    if (tipsToggle) {
+      tipsToggle.addEventListener("click", () => {
+        tipsOpen = !tipsOpen;
+        const box = tipsToggle.parentElement;
+        box.classList.toggle("open", tipsOpen);
+        tipsToggle.setAttribute("aria-expanded", String(tipsOpen));
+        box.querySelector(".tips-body").hidden = !tipsOpen;
+      });
+    }
+
     body().querySelectorAll("[data-hint]").forEach((btn) =>
       btn.addEventListener("click", () => {
-        const el = U.$("#hint-" + btn.dataset.hint);
-        el.hidden = !el.hidden;
+        const key = btn.dataset.hint;
+        const challenge = (ctx.practice.challenges || []).find((c) => c.key === key);
+        if (!challenge) return;
+        hintStage[key] = Math.min((hintStage[key] || 0) + 1, hintsOf(challenge).length);
+        paintHint(key);
       }));
 
     U.$("#reset-btn").addEventListener("click", () => {
@@ -218,9 +287,20 @@ window.FL = window.FL || {};
       if (solvedFb) solvedFb.scrollIntoView({ block: "nearest", behavior: "smooth" });
     } else {
       const labels = wrong.map((f) => String(f.label).toLowerCase());
+      const hints = hintsOf(challenge);
+      state.attempts[key] = (state.attempts[key] || 0) + 1;
+      S.save(practiceId, state);
+
+      // Tras dos fallos, se enseña sola la primera pista
+      let extra = "";
+      if (hints.length && state.attempts[key] >= 2 && !hintStage[key]) {
+        hintStage[key] = 1;
+        paintHint(key);
+        extra = " Te he dejado <strong>una pista</strong> arriba.";
+      }
       feedback.className = "feedback bad";
       feedback.hidden = false;
-      feedback.innerHTML = `Revisa: <strong>${labels.join("</strong>, <strong>")}</strong>. Vuelve a la VM; los datos no coinciden.`;
+      feedback.innerHTML = `Revisa: <strong>${labels.join("</strong>, <strong>")}</strong>. Vuelve a la VM; los datos no coinciden.${extra}`;
     }
   }
 

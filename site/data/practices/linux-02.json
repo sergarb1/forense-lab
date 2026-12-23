@@ -6,6 +6,7 @@
   "category": "Seguridad",
   "level": "Intermedio",
   "duration": "20 min",
+  "icon": "🛡️",
   "summary": "Bit SUID, permisos peligrosos, puertos abiertos y tareas programadas.",
   "hostname": "lab-linux-02",
   "panelTitle": "Retos",
@@ -13,6 +14,13 @@
   "intro": "<p><strong>Auditoría:</strong> este sistema acaba de montarse y tiene tres cosas raras: un bit SUID que no deberia estar ahí, una carpeta escribible por cualquiera y algo escuchando en el puerto 8080. Toca los comandos y elige la respuesta: <strong>no hace falta escribir nada</strong>.</p>",
   "rule": "no cambies permisos ni mates procesos: solo audita.",
   "doneMessage": "Has revisado permisos, detectado el SUID, identificado el servicio abierto y leído la tarea programada.",
+  "tips": [
+    "<code>find / -perm -4000 2>/dev/null</code> busca los ficheros con bit SUID; el <code>2&gt;/dev/null</code> silencia el ruido de permisos.",
+    "<code>ls -ld</code> muestra el directorio en vez de su contenido: imprescindible para mirar permisos de una carpeta.",
+    "<code>netstat -tln</code> lista puertos en escucha (<code>-t</code> TCP, <code>-l</code> escucha, <code>-n</code> numérico).",
+    "Los permisos se leen así: <code>r=4 w=2 x=1</code>, tres dígitos (dueño, grupo, otros).",
+    "Las tareas programadas de root están en <code>/etc/crontabs/root</code>."
+  ],
   "quick": [
     { "label": "Buscar SUID", "cmd": "find / -perm -4000 2>/dev/null" },
     { "label": "Permisos /srv/publico", "cmd": "ls -ld /srv/publico" },
@@ -28,7 +36,10 @@
       "title": "1 · El bit SUID oculto",
       "tag": "Privilegios",
       "desc": "Alguien dejó un fichero con el bit <strong>SUID</strong>: se ejecuta con los permisos de su dueño, no de quien lo lanza. ¿Cuál es?",
-      "hint": "<code>find / -perm -4000 2&gt;/dev/null</code> busca los ficheros con ese bit activo. El <code>2&gt;/dev/null</code> es para que no se queje de los permisos de lectura.",
+      "hints": [
+        "El bit SUID es el <strong>4</strong> en el primer dígito octal (<code>-rwsr-xr-x</code>). <code>find</code> lo busca con <code>-perm -4000</code>.",
+        "Prueba <code>find / -perm -4000 2&gt;/dev/null</code>: en un sistema limpio solo aparece el fichero trampa."
+      ],
       "solution": "<code>{{answers.permisos.suid}}</code> es una copia de <code>busybox</code> con <code>chmod 4755</code>. En un sistema bien llevado, <code>find / -perm -4000</code> no debería devolver nada fuera del sistema base.",
       "fields": [
         {
@@ -49,7 +60,10 @@
       "title": "2 · Carpeta de escritura para cualquiera",
       "tag": "Permisos",
       "desc": "<code>/srv/publico</code> la puede modificar cualquier usuario del sistema. ¿Qué permisos octales tiene?",
-      "hint": "<code>ls -ld /srv/publico</code> (la <code>-d</code> es para ver la carpeta en vez de su contenido). Lee los tres bloques <code>rwx</code> como dígitos octales.",
+      "hints": [
+        "Convierte cada bloque de <code>rwx</code> a número: <code>r=4</code>, <code>w=2</code>, <code>x=1</code>; un guion vale 0.",
+        "<code>ls -ld /srv/publico</code> → si las tres posiciones de cada bloque están activas, el resultado es <code>777</code>."
+      ],
       "solution": "Los permisos son <code>{{answers.permisos.publico}}</code> (<code>drwxrwxrwx</code>): lectura, escritura y ejecución para dueño, grupo y otros.",
       "fields": [
         {
@@ -65,7 +79,10 @@
       "title": "3 · Fichero sensible",
       "tag": "Permisos",
       "desc": "<code>/etc/clave_secreta.txt</code> guarda un token. ¿Quién es su dueño y qué permisos tiene?",
-      "hint": "<code>ls -la /etc/clave_secreta.txt</code>: la primera columna son los permisos y la tercera el dueño.",
+      "hints": [
+        "<code>ls -la &lt;fichero&gt;</code>: primera columna = permisos, tercera = usuario dueño.",
+        "<code>rw-------</code> significa lectura y escritura solo para el dueño (600) y nada para el resto."
+      ],
       "solution": "Dueño <code>{{answers.permisos.secreta_owner}}</code> y permisos <code>{{answers.permisos.secreta_perms}}</code>: solo root lee y escribe; el resto ni lo ve.",
       "fields": [
         {
@@ -87,7 +104,10 @@
       "title": "4 · Algo escucha en el 8080",
       "tag": "Red",
       "desc": "Hay un proceso esperando conexiones en el puerto <strong>8080</strong>. ¿En qué puerto está y qué comando lo hace?",
-      "hint": "<code>netstat -tln</code> lista los puertos en escucha (<code>-t</code> TCP, <code>-l</code> escucha, <code>-n</code> numérico). El <code>-p</code> que muestra el proceso necesita ser root, así que mira en <code>ps</code>.",
+      "hints": [
+        "Dos comandos lo dicen todo: <code>netstat -tln</code> (puerto) y <code>ps</code> (proceso).",
+        "<code>netstat -tln</code> muestra <code>:::8080 LISTEN</code> y en <code>ps</code> hay un proceso <code>nc -l -p 8080</code> lanzado al arrancar."
+      ],
       "solution": "Escucha en el puerto <code>{{answers.servicio.puerto}}</code> y lo levanta <code>{{answers.servicio.proceso}}</code>, lanzado por <code>/init</code> antes de abrir la consola.",
       "fields": [
         {
@@ -109,7 +129,10 @@
       "title": "5 · Tarea programada",
       "tag": "Automatización",
       "desc": "Root tiene una tarea que se ejecuta cada minuto. ¿Qué comando lanza?",
-      "hint": "Las tareas de root están en <code>/etc/crontabs/root</code> y el formato es <code>min hora día mes día_semana comando</code>.",
+      "hints": [
+        "El formato de una línea cron es: <code>minuto hora día mes día_semana comando</code> — lo que buscas es lo último.",
+        "<code>cat /etc/crontabs/root</code>: después de los cinco campos de tiempo está el comando completo."
+      ],
       "solution": "Cada minuto ejecuta <code>{{answers.cron.comando}}</code>, que escribe en <code>/var/log/auditoria.log</code>.",
       "fields": [
         {

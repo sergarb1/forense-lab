@@ -24,6 +24,12 @@ window.FL = window.FL || {};
     U.$("#boot-host").textContent = practice.hostname || practiceId;
     U.$("#panel-title").textContent = practice.panelTitle || "Retos";
     U.$("#panel-sub").textContent = practice.panelSub || "";
+
+    // Barra de práctica actual (toca para cambiar de escenario)
+    U.$("#pb-icon").textContent = practice.icon || "🧪";
+    U.$("#pb-cat").textContent = [practice.category, practice.level]
+      .filter(Boolean).join(" · ") || "Práctica";
+    U.$("#pb-title").textContent = practice.title || practiceId;
   }
 
   function renderQuick(practice) {
@@ -60,7 +66,7 @@ window.FL = window.FL || {};
     });
     U.$("#close-challenges").addEventListener("click", FL.panel.close);
     U.$("#backdrop").addEventListener("click", FL.panel.close);
-    U.$("#open-picker").addEventListener("click", FL.picker.open);
+    U.$("#practice-bar").addEventListener("click", FL.picker.open);
     U.$("#close-picker").addEventListener("click", FL.picker.close);
 
     document.addEventListener("keydown", (e) => {

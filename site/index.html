@@ -25,12 +25,21 @@
     </div>
   </div>
   <div class="top-actions">
-    <button id="open-picker" class="btn btn-ghost" type="button">Prácticas</button>
     <span id="progress-chip" class="chip">0 / 0</span>
     <button id="install-btn" class="btn btn-ghost" type="button" hidden>Instalar</button>
     <button id="open-challenges" class="btn btn-brand" type="button">Retos</button>
   </div>
 </header>
+
+<!-- Barra de práctica actual: toca para cambiar de escenario -->
+<button id="practice-bar" class="practice-bar" type="button" aria-label="Cambiar de práctica">
+  <span class="pb-icon" id="pb-icon">🔍</span>
+  <span class="pb-text">
+    <span class="pb-cat" id="pb-cat">Práctica</span>
+    <span class="pb-title" id="pb-title">Cargando…</span>
+  </span>
+  <span class="pb-change">Cambiar <span class="pb-arrow">▾</span></span>
+</button>
 
 <main class="layout">
   <section class="terminal-wrap" aria-label="Terminal de Linux">
@@ -70,7 +79,7 @@
     <div class="picker-head">
       <div>
         <h2 id="picker-title">Prácticas</h2>
-        <p>Linux real en el navegador · elige un escenario</p>
+        <p>Elige un escenario · cada uno arranca su propia máquina Linux</p>
       </div>
       <button id="close-picker" class="btn btn-ghost" type="button" aria-label="Cerrar">✕</button>
     </div>

@@ -6,6 +6,7 @@
   "category": "Linux básico",
   "level": "Inicial",
   "duration": "15 min",
+  "icon": "📁",
   "summary": "ls, find, wc, grep, du y tar sobre un árbol de ficheros real.",
   "hostname": "lab-linux-01",
   "panelTitle": "Retos",
@@ -13,6 +14,13 @@
   "intro": "<p><strong>Práctica:</strong> en <code>/srv/proyecto</code> hay un árbol de ficheros de trabajo y en <code>/etc/proyecto.conf</code> su configuración. Toca los comandos y elige la respuesta: <strong>no hace falta escribir nada</strong>.</p>",
   "rule": "trabaja en <code>/srv/proyecto</code> y no borres nada de la práctica.",
   "doneMessage": "Has recorrido el árbol, medido ficheros, leído configuración y mirado dentro de un comprimido.",
+  "tips": [
+    "<code>ls -laS</code> ordena por tamaño de mayor a menor; <code>-a</code> incluye los ficheros ocultos.",
+    "<code>find &lt;ruta&gt; -type f</code> lista solo ficheros regulares: ni carpetas ni enlaces. Añade <code>| wc -l</code> para contar.",
+    "<code>du -b</code> da los bytes exactos; sin <code>-b</code> redondea al bloque de 4 KB.",
+    "<code>tar -tzf</code> lista un <code>.tar.gz</code> sin extraerlo (nada se rompe).",
+    "Los enlaces (primera columna <code>l</code>) no son ficheros: por eso <code>find -type f</code> no los cuenta."
+  ],
   "quick": [
     { "label": "Árbol", "cmd": "ls -la /srv/proyecto" },
     { "label": "Contar ficheros", "cmd": "find /srv/proyecto -type f | wc -l" },
@@ -28,7 +36,10 @@
       "title": "1 · Contar ficheros",
       "tag": "Búsqueda",
       "desc": "¿Cuántos <strong>ficheros regulares</strong> hay debajo de <code>/srv/proyecto</code>, contando los de las subcarpetas?",
-      "hint": "<code>find /srv/proyecto -type f</code> lista solo ficheros: no incluye directorios ni el enlace <code>enlazar</code>. Añade <code>| wc -l</code> para el total.",
+      "hints": [
+        "<code>ls -la</code> mezcla ficheros, carpetas y enlaces. Para contar solo ficheros, usa <code>find</code> con <code>-type f</code>.",
+        "Prueba <code>find /srv/proyecto -type f | wc -l</code>: descarta carpetas y el enlace <code>enlazar</code>."
+      ],
       "solution": "Son {{answers.arbol.ficheros}} ficheros. <code>find -type f</code> descarta directorios y enlaces simbólicos, que <code>ls -la</code> sí muestra.",
       "fields": [
         {
@@ -44,7 +55,10 @@
       "title": "2 · El fichero más grande",
       "tag": "Medición",
       "desc": "¿Cuál es el fichero más grande del árbol y cuántos bytes ocupa exactamente?",
-      "hint": "<code>ls -laS /srv/proyecto</code> ordena de mayor a menor. Para bajar a las subcarpetas, <code>find /srv/proyecto -type f -exec ls -l {} +</code> o <code>du -b /srv/proyecto/*</code>.",
+      "hints": [
+        "<code>ls -laS</code> ordena de mayor a menor, pero solo mira un directorio a la vez.",
+        "Para ver todos de golpe: <code>find /srv/proyecto -type f -exec ls -l {} +</code>. La columna de bytes es la quinta; recuerda que <code>du</code> sin <code>-b</code> redondea."
+      ],
       "solution": "<code>{{answers.arbol.mayor_ruta}}</code> con {{answers.arbol.mayor_bytes}} bytes. Ojo: <code>du</code> por defecto redondea al bloque de disco, usa <code>-b</code> (o <code>ls -l</code>) para los bytes exactos.",
       "fields": [
         {
@@ -71,7 +85,10 @@
       "title": "3 · Leer la configuración",
       "tag": "Ficheros de texto",
       "desc": "En <code>/etc/proyecto.conf</code> hay una variable <code>clave</code>. ¿Qué valor tiene?",
-      "hint": "<code>grep clave /etc/proyecto.conf</code> o <code>cat /etc/proyecto.conf</code>. El valor es lo que hay después del signo <code>=</code>.",
+      "hints": [
+        "Es un fichero de texto: léelo entero con <code>cat</code>.",
+        "<code>grep clave /etc/proyecto.conf</code> te devuelve la línea; el valor es lo que hay después del signo <code>=</code>."
+      ],
       "solution": "La variable <code>clave={{answers.config.clave}}</code>. Se lee con <code>grep</code>, <code>cut -d= -f2</code> o <code>awk -F=</code>.",
       "fields": [
         {
@@ -87,7 +104,10 @@
       "title": "4 · Mirar dentro de un comprimido",
       "tag": "Compresión",
       "desc": "<code>respaldo.tar.gz</code> es un tar comprimido con gzip. ¿Cuántos ficheros contiene?",
-      "hint": "<code>tar -tzf /srv/proyecto/respaldo.tar.gz</code> lista el contenido sin extraerlo (<code>-t</code> = listar, <code>-z</code> = gzip, <code>-f</code> = fichero). Cuenta las líneas con <code>| wc -l</code>.",
+      "hints": [
+        "No hace falta extraer nada: <code>tar -t</code> lista el contenido de un tar.",
+        "Prueba <code>tar -tzf /srv/proyecto/respaldo.tar.gz | wc -l</code> (<code>-t</code> listar, <code>-z</code> gzip, <code>-f</code> fichero)."
+      ],
       "solution": "Contiene {{answers.arbol.tar_ficheros}} ficheros, dentro de la carpeta <code>respaldo/</code>.",
       "fields": [
         {
@@ -103,7 +123,10 @@
       "title": "5 · ¿Qué es enlazar?",
       "tag": "Tipos de fichero",
       "desc": "En el listado aparece <code>enlazar -&gt; notas.txt</code>. ¿Qué tipo de fichero es exactamente?",
-      "hint": "Míralo con <code>ls -la /srv/proyecto</code>: la primera columna empieza por <code>l</code> y se ve <code>-&gt;</code> hacia dónde apunta.",
+      "hints": [
+        "Mira la primera columna del listado: cada tipo tiene su letra (fichero <code>-</code>, carpeta <code>d</code>, enlace <code>l</code>).",
+        "<code>ls -la /srv/proyecto</code>: la línea de <code>enlazar</code> empieza por <code>l</code> y lleva <code>-&gt;</code> hacia dónde apunta."
+      ],
       "solution": "Es un <strong>enlace simbólico</strong> (symlink): un atajo que apunta a <code>notas.txt</code>. Por eso no cuenta como fichero regular en el reto 1.",
       "fields": [
         {

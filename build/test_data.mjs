@@ -64,13 +64,26 @@ for (const id of catalog.practices) {
   const ctx = Object.assign({}, caseData, { practice });
 
   if (practice.id !== id) fail(`practice.id (${practice.id}) != id del catálogo (${id})`);
-  for (const field of ["title", "subtitle", "hostname", "summary", "intro", "category", "level"]) {
+  for (const field of ["title", "subtitle", "hostname", "summary", "intro", "category", "level", "icon"]) {
     if (!practice[field]) fail(`falta el campo "${field}"`);
+  }
+  if (!Array.isArray(practice.tips) || practice.tips.length < 3) {
+    fail(`"tips": se esperaban 3+ trucos y hay ${Array.isArray(practice.tips) ? practice.tips.length : 0}`);
   }
   if (!Array.isArray(practice.quick) || !practice.quick.length) fail("sin comandos rápidos");
   practice.quick?.forEach((q, i) => {
     if (!q.label || !q.cmd) fail(`quick[${i}] incompleto (label/cmd)`);
   });
+
+  // Plantillas de nivel de práctica (mensaje final y trucos)
+  for (const [where, text] of [["doneMessage", practice.doneMessage],
+    ...(practice.tips || []).map((t, i) => [`tips[${i}]`, t])]) {
+    for (const p of templatePaths(text)) {
+      if (util.getPath(ctx, p) === undefined) {
+        fail(`{{${p}}} de "${where}" no resuelve (¿falta en cases/${id}.json?)`);
+      }
+    }
+  }
 
   const challenges = practice.challenges || [];
   if (!challenges.length) fail("la práctica no tiene retos");
@@ -83,9 +96,18 @@ for (const id of catalog.practices) {
       continue;
     }
 
-    // Plantillas de enunciado, pista y solución
-    for (const part of ["title", "desc", "hint", "solution", "doneMessage"]) {
-      for (const p of templatePaths(challenge[part])) {
+    // Pistas progresivas: 2+ niveles, textos no vacíos
+    if (!Array.isArray(challenge.hints) || challenge.hints.length < 2 ||
+        challenge.hints.some((h) => typeof h !== "string" || !h.trim())) {
+      fail(`${label}: se esperan 2+ pistas en "hints" (texto no vacío)`);
+    }
+
+    // Plantillas de enunciado, pistas y solución
+    const texts = [["title", challenge.title], ["desc", challenge.desc],
+      ["hint", challenge.hint], ["solution", challenge.solution],
+      ...(challenge.hints || []).map((h, i) => [`hints[${i}]`, h])];
+    for (const [part, text] of texts) {
+      for (const p of templatePaths(text)) {
         if (util.getPath(ctx, p) === undefined) {
           fail(`${label}: {{${p}}} de "${part}" no resuelve (¿falta en cases/${id}.json?)`);
         }

@@ -19,10 +19,11 @@ window.FL = window.FL || {};
       return {
         solved: raw.solved || {},
         values: raw.values || {},
+        attempts: raw.attempts || {},
         seenIntro: !!raw.seenIntro,
       };
     } catch (_) {
-      return { solved: {}, values: {}, seenIntro: false };
+      return { solved: {}, values: {}, attempts: {}, seenIntro: false };
     }
   }
 
@@ -35,7 +36,7 @@ window.FL = window.FL || {};
   }
 
   function reset(practiceId) {
-    const fresh = { solved: {}, values: {}, seenIntro: false };
+    const fresh = { solved: {}, values: {}, attempts: {}, seenIntro: false };
     save(practiceId, fresh);
     return fresh;
   }
