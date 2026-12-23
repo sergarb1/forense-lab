@@ -30,6 +30,9 @@ Abre `ForenseLab.html` con doble clic (Chrome, Edge o Firefox). Lleva dentro
 la web, el emulador, el kernel, el initramfs y el caso, así que funciona desde
 `file://` y sin conexión. Pesa ~17 MB; la primera carga tarda unos segundos.
 
+Si no quieres compilarlo, descárgalo ya generado desde la
+[Release v1.0.0](https://github.com/sergarb1/forense-lab/releases/tag/v1.0.0).
+
 ```bash
 python3 build/make_single.py   # lo regenera tras cambiar site/ o el caso
 ```
@@ -105,6 +108,10 @@ x86-64) y arranca con `console=ttyS0 noapic nolapic`.
 
 ## Pruebas hechas
 
+- `node build/test_live.mjs`: el despliegue real en GitHub Pages
+  (<https://sergarb1.github.io/forense-lab/>) — arranque de la VM, comando real,
+  corrección de un reto, service worker activo con 14 ficheros en caché y
+  recarga sin red.
 - `node build/test_flow.mjs`: arranque de la VM, botones rápidos reales,
   bloqueo de escritura en `/var/log`, corrección de los 3 retos y progreso
   final `3 / 3`.
