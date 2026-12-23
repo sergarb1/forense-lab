@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>ForenseLab · srv-prod-01</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ForenseLab">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">FL</div>
+    <div>
+      <h1>ForenseLab <span>· srv-prod-01</span></h1>
+      <p id="case-sub">Caso forense · Linux real en tu navegador</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="progress-chip" class="chip">0 / 3</span>
+    <button id="install-btn" class="btn btn-ghost" type="button" hidden>Instalar</button>
+    <button id="open-challenges" class="btn btn-brand" type="button">Retos</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="terminal-wrap" aria-label="Terminal de Linux">
+    <div class="term-head">
+      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+      <span class="term-title">alumno@srv-prod-01 · consola serie real</span>
+      <span id="boot-state" class="term-state">Iniciando…</span>
+    </div>
+    <pre id="terminal" class="terminal" tabindex="0"></pre>
+
+    <div class="dock">
+      <div class="quick" id="quick" aria-label="Comandos rápidos"></div>
+      <form id="cmd-form" class="cmdbar" autocomplete="off">
+        <span class="prompt-mark">$</span>
+        <input id="cmd-input" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe un comando real…" disabled>
+        <button id="send-btn" class="btn btn-send" type="submit" disabled>▶</button>
+      </form>
+    </div>
+  </section>
+
+  <aside id="challenges" class="panel" aria-label="Retos forenses">
+    <div class="panel-head">
+      <div>
+        <h2>Retos del caso</h2>
+        <p id="panel-sub">Investiga en el terminal y rellena la evidencia.</p>
+      </div>
+      <button id="close-challenges" class="btn btn-ghost" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="panel-body" class="panel-body"></div>
+  </aside>
+</main>
+<div id="backdrop" class="backdrop"></div>
+
+<div id="boot-overlay" class="boot-overlay">
+  <div class="boot-card">
+    <div class="spinner"></div>
+    <h2>Arrancando <span class="mono">srv-prod-01</span>…</h2>
+    <p>Linux real en tu navegador. La primera carga tarda unos segundos y después queda en caché.</p>
+    <p id="boot-detail" class="mono small">Cargando kernel e initramfs</p>
+  </div>
+</div>
+
+<script src="assets/libv86.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

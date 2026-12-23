@@ -1,0 +1,28 @@
+# Dependencias de los tests (puppeteer-core)
+node_modules/
+
+# Artefacto generado: 18 MB con los assets en base64.
+# Regenera con: python3 build/make_single.py
+# (también lo adjuntamos como asset de la Release de GitHub)
+ForenseLab.html
+
+# Rootfs Alpine extraído: se regenera desde build/minirootfs32.tar.gz
+# con python3 build/make_scenario.py
+build/rootfs/
+
+# Copias duplicadas de site/assets (mismo md5 que el original)
+build/vmlinuz-lts32
+build/vgabios.bin
+build/seabios.bin
+
+# Restos de pruebas locales: no los usa ningún script
+build/buildroot.bin
+# build/vmlinuz-virt32 es una página 404 descargada por error, no un kernel
+build/vmlinuz-virt32
+
+# Escenarios en construcción
+build/scenarios/
+
+__pycache__/
+*.pyc
+.DS_Store

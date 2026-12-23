@@ -1,0 +1,11 @@
+import puppeteer from "puppeteer-core";
+const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox","--disable-dev-shm-usage"] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1280, height: 800 });
+await page.goto("http://127.0.0.1:8765/index.html", { waitUntil: "domcontentloaded" });
+await page.waitForFunction(() => !document.querySelector("#cmd-input").disabled, { timeout: 60000 });
+await new Promise(r => setTimeout(r, 500));
+console.log("panel escritorio visible:", await page.$eval(".layout", el => el.classList.contains("panel-open")));
+console.log("retos renderizados:", await page.$$eval(".reto", els => els.length));
+await page.screenshot({ path: "build/build-desktop.png" });
+await browser.close();

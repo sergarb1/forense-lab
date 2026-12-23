@@ -1,0 +1,25 @@
+{
+  "id": "srv-prod-01-2026-12-15",
+  "fecha": "2026-12-15",
+  "hashes": {
+    "auth.log": "84a45f94d23970d12c21addb5ef0b682659bd5e9273791e28c4753a2bf94a1b6",
+    "syslog": "99c0fbd43c3a2bc96ec2094f992b182d71f6a9ca6d2a21a62ae610af47214fc2"
+  },
+  "retos": {
+    "borrado": {
+      "usuario": "carlos.ruiz",
+      "hora": "10:14:37",
+      "ip": "192.168.56.101",
+      "comando": "rm -rf /opt/datos_criticos/NoBorrar"
+    },
+    "apagados": {
+      "corte1_usuario": "david.lopez",
+      "ordenado_usuario": "ana.gomez",
+      "corte2_usuario": "elena.martinez",
+      "ordenado_hora": "12:38:22"
+    },
+    "custodia": {
+      "hash": "84a45f94d23970d12c21addb5ef0b682659bd5e9273791e28c4753a2bf94a1b6"
+    }
+  }
+}
