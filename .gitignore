@@ -20,8 +20,10 @@ build/buildroot.bin
 # build/vmlinuz-virt32 es una página 404 descargada por error, no un kernel
 build/vmlinuz-virt32
 
-# Escenarios en construcción
-build/scenarios/
+# Escenarios: son el código fuente de las prácticas (se trackean)
+
+# Trabajo intermedio de make_scenario.py (rootfs extraído por práctica)
+build/work/
 
 __pycache__/
 *.pyc

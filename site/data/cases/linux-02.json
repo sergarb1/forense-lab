@@ -1,0 +1,19 @@
+{
+  "id": "linux-02",
+  "hashes": {},
+  "answers": {
+    "permisos": {
+      "suid": "/usr/local/bin/ayuda",
+      "publico": "777",
+      "secreta_owner": "root",
+      "secreta_perms": "600"
+    },
+    "servicio": {
+      "puerto": 8080,
+      "proceso": "nc"
+    },
+    "cron": {
+      "comando": "/usr/local/bin/auditoria.sh"
+    }
+  }
+}

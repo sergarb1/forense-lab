@@ -25,8 +25,12 @@ console.log("evidencia en terminal:", out.includes("rm -rf /opt/datos_criticos/N
 
 await page.click("#open-challenges");
 await new Promise((r) => setTimeout(r, 300));
-const hash = await page.evaluate(() => window.__FORENSE_EMBEDDED__.case.hashes["auth.log"]);
+const hash = await page.evaluate(() =>
+  window.__FORENSE_EMBEDDED__.practices["forense-01"].case.hashes["auth.log"]);
 const set = async (reto, field, value) => page.evaluate((reto, field, value) => {
+  const chip = document.querySelector(
+    `.opt[data-reto="${reto}"][data-field="${field}"][data-value="${CSS.escape(value)}"]`);
+  if (chip) { chip.click(); return; }
   const inp = document.querySelector(`input[data-reto="${reto}"][data-field="${field}"]`);
   inp.value = value; inp.dispatchEvent(new Event("input", { bubbles: true }));
 }, reto, field, value);

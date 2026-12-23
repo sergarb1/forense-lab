@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<title>ForenseLab · srv-prod-01</title>
+<title>ForenseLab</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ForenseLab">
@@ -20,12 +20,13 @@
   <div class="brand">
     <div class="logo">FL</div>
     <div>
-      <h1>ForenseLab <span>· srv-prod-01</span></h1>
-      <p id="case-sub">Caso forense · Linux real en tu navegador</p>
+      <h1>ForenseLab <span id="case-host">· lab</span></h1>
+      <p id="case-sub">Linux real en tu navegador</p>
     </div>
   </div>
   <div class="top-actions">
-    <span id="progress-chip" class="chip">0 / 3</span>
+    <button id="open-picker" class="btn btn-ghost" type="button">Prácticas</button>
+    <span id="progress-chip" class="chip">0 / 0</span>
     <button id="install-btn" class="btn btn-ghost" type="button" hidden>Instalar</button>
     <button id="open-challenges" class="btn btn-brand" type="button">Retos</button>
   </div>
@@ -35,7 +36,7 @@
   <section class="terminal-wrap" aria-label="Terminal de Linux">
     <div class="term-head">
       <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-      <span class="term-title">alumno@srv-prod-01 · consola serie real</span>
+      <span id="term-title" class="term-title">alumno@lab · consola serie real</span>
       <span id="boot-state" class="term-state">Iniciando…</span>
     </div>
     <pre id="terminal" class="terminal" tabindex="0"></pre>
@@ -44,16 +45,16 @@
       <div class="quick" id="quick" aria-label="Comandos rápidos"></div>
       <form id="cmd-form" class="cmdbar" autocomplete="off">
         <span class="prompt-mark">$</span>
-        <input id="cmd-input" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe un comando real…" disabled>
+        <input id="cmd-input" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Comando libre (opcional)…" disabled>
         <button id="send-btn" class="btn btn-send" type="submit" disabled>▶</button>
       </form>
     </div>
   </section>
 
-  <aside id="challenges" class="panel" aria-label="Retos forenses">
+  <aside id="challenges" class="panel" aria-label="Retos">
     <div class="panel-head">
       <div>
-        <h2>Retos del caso</h2>
+        <h2 id="panel-title">Retos</h2>
         <p id="panel-sub">Investiga en el terminal y rellena la evidencia.</p>
       </div>
       <button id="close-challenges" class="btn btn-ghost" type="button" aria-label="Cerrar">✕</button>
@@ -63,16 +64,44 @@
 </main>
 <div id="backdrop" class="backdrop"></div>
 
+<!-- Selector de prácticas -->
+<div id="picker" class="picker" hidden>
+  <div class="picker-card" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <div>
+        <h2 id="picker-title">Prácticas</h2>
+        <p>Linux real en el navegador · elige un escenario</p>
+      </div>
+      <button id="close-picker" class="btn btn-ghost" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="picker-list" class="picker-list"></div>
+  </div>
+</div>
+
 <div id="boot-overlay" class="boot-overlay">
   <div class="boot-card">
     <div class="spinner"></div>
-    <h2>Arrancando <span class="mono">srv-prod-01</span>…</h2>
+    <h2>Arrancando <span class="mono" id="boot-host">lab</span>…</h2>
     <p>Linux real en tu navegador. La primera carga tarda unos segundos y después queda en caché.</p>
     <p id="boot-detail" class="mono small">Cargando kernel e initramfs</p>
   </div>
 </div>
 
+<!-- Emulador -->
 <script src="assets/libv86.js"></script>
-<script src="app.js"></script>
+<!-- Núcleo -->
+<script src="js/util.js"></script>
+<script src="js/checks.js"></script>
+<script src="js/state.js"></script>
+<!-- Periféricos -->
+<script src="js/terminal.js"></script>
+<script src="js/vm.js"></script>
+<!-- Interfaz -->
+<script src="js/panel.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/picker.js"></script>
+<script src="js/pwa.js"></script>
+<!-- Arranque -->
+<script src="js/app.js"></script>
 </body>
 </html>

@@ -1,4 +1,10 @@
 import puppeteer from "puppeteer-core";
+import fs from "fs";
+
+// La lista de CORE de sw.js debe cubrir exactamente los ficheros de site/
+const swSource = fs.readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
+const core = swSource.match(/const CORE = \[([\s\S]*?)\];/)[1];
+const expectedCached = core.split("\n").filter((l) => /^\s*"[^"]+",$/.test(l)).length;
 
 const browser = await puppeteer.launch({
   executablePath: "/usr/bin/google-chrome",
@@ -32,6 +38,8 @@ const sw = await page.evaluate(async () => {
   return { scope: reg.scope, active: !!reg.active, keys, cached: reqs.length };
 });
 console.log("service worker:", JSON.stringify(sw));
+console.log("caché cubre el sitio:", sw.cached === expectedCached,
+  `(${sw.cached} cacheados / ${expectedCached} en sw.js)`);
 
 await page.waitForFunction(() => !document.querySelector("#cmd-input").disabled, { timeout: 90000 });
 console.log("primer arranque online ok");

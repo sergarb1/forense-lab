@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "ForenseLab · srv-prod-01",
+  "name": "ForenseLab · prácticas de Linux",
   "short_name": "ForenseLab",
-  "description": "Práctica forense real con Linux en el navegador",
+  "description": "Prácticas reales de Linux y forense con una VM en el navegador",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,9 +10,33 @@
   "orientation": "any",
   "background_color": "#0b1020",
   "theme_color": "#0b1020",
+  "categories": ["education", "developer"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Caso forense · srv-prod-01",
+      "short_name": "Forense",
+      "description": "Logs reales: borrado, caídas y cadena de custodia",
+      "url": "./index.html#forense-01",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Archivos, tipos y búsqueda",
+      "short_name": "Archivos",
+      "description": "ls, find, wc, grep, du y tar en un árbol real",
+      "url": "./index.html#linux-01",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Permisos, procesos y red",
+      "short_name": "Permisos",
+      "description": "SUID, permisos, puertos abiertos y crontab",
+      "url": "./index.html#linux-02",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

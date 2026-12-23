@@ -1,0 +1,129 @@
+{
+  "id": "linux-02",
+  "title": "Permisos, procesos y red",
+  "shortTitle": "lab-linux-02",
+  "subtitle": "Auditoría de sistemas · lab-linux-02",
+  "category": "Seguridad",
+  "level": "Intermedio",
+  "duration": "20 min",
+  "summary": "Bit SUID, permisos peligrosos, puertos abiertos y tareas programadas.",
+  "hostname": "lab-linux-02",
+  "panelTitle": "Retos",
+  "panelSub": "Toca un comando, lee la salida y elige la respuesta.",
+  "intro": "<p><strong>Auditoría:</strong> este sistema acaba de montarse y tiene tres cosas raras: un bit SUID que no deberia estar ahí, una carpeta escribible por cualquiera y algo escuchando en el puerto 8080. Toca los comandos y elige la respuesta: <strong>no hace falta escribir nada</strong>.</p>",
+  "rule": "no cambies permisos ni mates procesos: solo audita.",
+  "doneMessage": "Has revisado permisos, detectado el SUID, identificado el servicio abierto y leído la tarea programada.",
+  "quick": [
+    { "label": "Buscar SUID", "cmd": "find / -perm -4000 2>/dev/null" },
+    { "label": "Permisos /srv/publico", "cmd": "ls -ld /srv/publico" },
+    { "label": "Puertos abiertos", "cmd": "netstat -tln" },
+    { "label": "Procesos", "cmd": "ps" },
+    { "label": "Crontab de root", "cmd": "cat /etc/crontabs/root" },
+    { "label": "Fichero sensible", "cmd": "ls -la /etc/clave_secreta.txt" },
+    { "label": "Ayuda", "cmd": "cat /etc/motd" }
+  ],
+  "challenges": [
+    {
+      "key": "suid",
+      "title": "1 · El bit SUID oculto",
+      "tag": "Privilegios",
+      "desc": "Alguien dejó un fichero con el bit <strong>SUID</strong>: se ejecuta con los permisos de su dueño, no de quien lo lanza. ¿Cuál es?",
+      "hint": "<code>find / -perm -4000 2&gt;/dev/null</code> busca los ficheros con ese bit activo. El <code>2&gt;/dev/null</code> es para que no se queje de los permisos de lectura.",
+      "solution": "<code>{{answers.permisos.suid}}</code> es una copia de <code>busybox</code> con <code>chmod 4755</code>. En un sistema bien llevado, <code>find / -perm -4000</code> no debería devolver nada fuera del sistema base.",
+      "fields": [
+        {
+          "name": "ruta",
+          "label": "Ruta completa del fichero con SUID",
+          "options": [
+            "/usr/bin/sudo",
+            "/usr/local/bin/ayuda",
+            "/usr/local/bin/auditoria.sh",
+            "/bin/busybox"
+          ],
+          "check": { "type": "eq", "path": "answers.permisos.suid", "transforms": ["lower", "path"] }
+        }
+      ]
+    },
+    {
+      "key": "publico",
+      "title": "2 · Carpeta de escritura para cualquiera",
+      "tag": "Permisos",
+      "desc": "<code>/srv/publico</code> la puede modificar cualquier usuario del sistema. ¿Qué permisos octales tiene?",
+      "hint": "<code>ls -ld /srv/publico</code> (la <code>-d</code> es para ver la carpeta en vez de su contenido). Lee los tres bloques <code>rwx</code> como dígitos octales.",
+      "solution": "Los permisos son <code>{{answers.permisos.publico}}</code> (<code>drwxrwxrwx</code>): lectura, escritura y ejecución para dueño, grupo y otros.",
+      "fields": [
+        {
+          "name": "permisos",
+          "label": "Permisos en octal (ej. 755)",
+          "options": ["755", "775", "777", "644"],
+          "check": { "type": "eq", "path": "answers.permisos.publico", "transforms": ["collapse", "perms"] }
+        }
+      ]
+    },
+    {
+      "key": "secreta",
+      "title": "3 · Fichero sensible",
+      "tag": "Permisos",
+      "desc": "<code>/etc/clave_secreta.txt</code> guarda un token. ¿Quién es su dueño y qué permisos tiene?",
+      "hint": "<code>ls -la /etc/clave_secreta.txt</code>: la primera columna son los permisos y la tercera el dueño.",
+      "solution": "Dueño <code>{{answers.permisos.secreta_owner}}</code> y permisos <code>{{answers.permisos.secreta_perms}}</code>: solo root lee y escribe; el resto ni lo ve.",
+      "fields": [
+        {
+          "name": "dueno",
+          "label": "Usuario propietario",
+          "options": ["alumno", "root", "daemon", "nobody"],
+          "check": { "type": "eq", "path": "answers.permisos.secreta_owner", "transforms": ["lower", "collapse"] }
+        },
+        {
+          "name": "permisos",
+          "label": "Permisos en octal",
+          "options": ["644", "600", "666", "755"],
+          "check": { "type": "eq", "path": "answers.permisos.secreta_perms", "transforms": ["collapse", "perms"] }
+        }
+      ]
+    },
+    {
+      "key": "servicio",
+      "title": "4 · Algo escucha en el 8080",
+      "tag": "Red",
+      "desc": "Hay un proceso esperando conexiones en el puerto <strong>8080</strong>. ¿En qué puerto está y qué comando lo hace?",
+      "hint": "<code>netstat -tln</code> lista los puertos en escucha (<code>-t</code> TCP, <code>-l</code> escucha, <code>-n</code> numérico). El <code>-p</code> que muestra el proceso necesita ser root, así que mira en <code>ps</code>.",
+      "solution": "Escucha en el puerto <code>{{answers.servicio.puerto}}</code> y lo levanta <code>{{answers.servicio.proceso}}</code>, lanzado por <code>/init</code> antes de abrir la consola.",
+      "fields": [
+        {
+          "name": "puerto",
+          "label": "Puerto en escucha",
+          "options": ["22", "80", "8000", "8080"],
+          "check": { "type": "eq", "path": "answers.servicio.puerto", "transforms": ["num"] }
+        },
+        {
+          "name": "proceso",
+          "label": "Comando que lo levanta",
+          "options": ["httpd", "nc", "busybox", "netcat -l -p 8080"],
+          "check": { "type": "eq", "path": "answers.servicio.proceso", "transforms": ["lower", "collapse"] }
+        }
+      ]
+    },
+    {
+      "key": "cron",
+      "title": "5 · Tarea programada",
+      "tag": "Automatización",
+      "desc": "Root tiene una tarea que se ejecuta cada minuto. ¿Qué comando lanza?",
+      "hint": "Las tareas de root están en <code>/etc/crontabs/root</code> y el formato es <code>min hora día mes día_semana comando</code>.",
+      "solution": "Cada minuto ejecuta <code>{{answers.cron.comando}}</code>, que escribe en <code>/var/log/auditoria.log</code>.",
+      "fields": [
+        {
+          "name": "comando",
+          "label": "Comando de la tarea programada",
+          "options": [
+            "/etc/crontabs/root",
+            "/usr/local/bin/auditoria.sh",
+            "/usr/bin/auditoria.sh",
+            "/var/log/auditoria.log"
+          ],
+          "check": { "type": "eq", "path": "answers.cron.comando", "transforms": ["lower", "collapse", "path"] }
+        }
+      ]
+    }
+  ]
+}

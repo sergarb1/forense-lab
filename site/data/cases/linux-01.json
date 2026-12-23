@@ -1,0 +1,15 @@
+{
+  "id": "linux-01",
+  "hashes": {},
+  "answers": {
+    "arbol": {
+      "ficheros": 5,
+      "mayor_ruta": "/srv/proyecto/datos.csv",
+      "mayor_bytes": 20002,
+      "tar_ficheros": 4
+    },
+    "config": {
+      "clave": "v86-alpine-2026"
+    }
+  }
+}

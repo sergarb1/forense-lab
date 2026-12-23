@@ -1,7 +1,7 @@
 import puppeteer from "puppeteer-core";
 import fs from "fs";
 
-const caseData = JSON.parse(fs.readFileSync(new URL("../site/data/case.json", import.meta.url)));
+const caseData = JSON.parse(fs.readFileSync(new URL("../site/data/cases/forense-01.json", import.meta.url)));
 const browser = await puppeteer.launch({
   executablePath: "/usr/bin/google-chrome",
   headless: "new",
@@ -55,6 +55,11 @@ await new Promise((r) => setTimeout(r, 400));
 
 const setField = async (reto, field, value) => {
   await page.evaluate((reto, field, value) => {
+    // Campo con opciones tocables: se pulsa el chip
+    const chip = document.querySelector(
+      `.opt[data-reto="${reto}"][data-field="${field}"][data-value="${CSS.escape(value)}"]`);
+    if (chip) { chip.click(); return; }
+    // Campo de texto libre
     const inp = document.querySelector(`input[data-reto="${reto}"][data-field="${field}"]`);
     inp.value = value;
     inp.dispatchEvent(new Event("input", { bubbles: true }));
@@ -69,7 +74,7 @@ const checkBtn = async (reto) => {
 await setField("borrado", "usuario", "ana.gomez");
 await setField("borrado", "hora", "10:14:37");
 await setField("borrado", "ip", "192.168.56.101");
-await setField("borrado", "comando", "sudo rm -rf /opt/datos_criticos/NoBorrar");
+await setField("borrado", "comando", "rm -rf /opt/datos_criticos/NoBorrar");
 await checkBtn("borrado");
 console.log("ret1 incorrecto:", await page.$eval("#fb-borrado", (el) => el.textContent.includes("Revisa")));
 await setField("borrado", "usuario", "carlos.ruiz");

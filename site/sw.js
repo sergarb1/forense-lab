@@ -1,22 +1,45 @@
-/* Service worker de ForenseLab: guarda la app y la VM en caché para uso sin conexión. */
+/* Service worker de ForenseLab: guarda la app y la VM en caché para uso
+   sin conexión.
+
+   GENERADO por build/gen_sw.py a partir del árbol de site/ — no lo edites a
+   mano: vuelve a ejecutar ese script si cambia el contenido del sitio. */
 "use strict";
 
-const CACHE = "forenselab-v2";
+const CACHE = "forenselab-79b4188ccf";
+
+/* 31 ficheros: la web, las prácticas y la VM completa. */
 const CORE = [
   "./",
-  "index.html",
-  "style.css",
-  "app.js",
-  "manifest.webmanifest",
-  "data/case.json",
-  "icon-192.png",
-  "icon-512.png",
+  "assets/initrd-forense-01.img",
+  "assets/initrd-linux-01.img",
+  "assets/initrd-linux-02.img",
   "assets/libv86.js",
-  "assets/v86.wasm",
   "assets/seabios.bin",
+  "assets/v86.wasm",
   "assets/vgabios.bin",
   "assets/vmlinuz-virt",
-  "assets/initrd.img",
+  "data/cases/forense-01.json",
+  "data/cases/linux-01.json",
+  "data/cases/linux-02.json",
+  "data/catalog.json",
+  "data/practices/forense-01.json",
+  "data/practices/linux-01.json",
+  "data/practices/linux-02.json",
+  "icon-192.png",
+  "icon-512.png",
+  "index.html",
+  "js/app.js",
+  "js/catalog.js",
+  "js/checks.js",
+  "js/panel.js",
+  "js/picker.js",
+  "js/pwa.js",
+  "js/state.js",
+  "js/terminal.js",
+  "js/util.js",
+  "js/vm.js",
+  "manifest.webmanifest",
+  "style.css",
 ];
 
 self.addEventListener("install", (event) => {
@@ -41,16 +64,21 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  /* La VM pesada (kernel, initramfs, wasm: ~14 MB) va de caché. El resto
+     va de red y solo cae a la caché cuando no hay red, así los cambios
+     se ven enseguida y la práctica sigue funcionando sin conexión. */
+  const heavy = /\/assets\//.test(url.pathname);
+
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
+      if (hit && heavy) return hit;
       return fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put(req, copy));
         }
         return res;
-      }).catch(() => caches.match("index.html"));
+      }).catch(() => hit || caches.match("index.html"));
     })
   );
 });
