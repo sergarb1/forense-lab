@@ -1,17 +1,21 @@
-# ForenseLab · srv-prod-01
+# ForenseLab · prácticas de Linux en el navegador
 
 **En línea (PWA): <https://sergarb1.github.io/forense-lab/>**
 
-Práctica forense **real** en el navegador, al estilo de SQLab pero para el
-enunciado de `EnunciadoYEjemplosPracticaForense/`.
+Prácticas **reales** de Linux y forense en el navegador, al estilo de SQLab
+pero con un Linux de verdad dentro de la página.
 
-- No hay tests ni preguntas tipo test.
-- El alumno escribe comandos en un **Linux real** (Alpine, kernel 6.6 i686)
-  que se ejecuta dentro de la página con [v86](https://github.com/copy/v86).
-- Los comandos (`ls`, `grep`, `awk`, `cat`, `sha256sum`, `tail`…) se ejecutan
-  de verdad sobre archivos reales del sistema.
-- Funciona desde el móvil: caja de comandos, botones rápidos y panel de retos
-  deslizante. La consola es la consola serie de la VM, no un simulador de texto.
+- Hay un **catálogo de prácticas** con selector (botón *Prácticas*): caso
+  forense en `srv-prod-01`, árbol de ficheros en `lab-linux-01` y auditoría
+  de permisos/red en `lab-linux-02`.
+- No hay tests ni preguntas tipo test: se investiga con **comandos reales**
+  (`ls`, `grep`, `find`, `awk`, `sha256sum`, `tar`…) sobre archivos reales de
+  una VM Alpine (kernel 6.6 i686) que corre dentro de la página con
+  [v86](https://github.com/copy/v86).
+- **Optimizado para móvil, sin escribir nada**: las respuestas son botones
+  tocables, los comandos se lanzan con botones rápidos y, con los retos
+  abiertos, el terminal y la hoja de retos se ven a la vez. La consola es la
+  consola serie de la VM, no un simulador de texto.
 
 ## Cómo abrirla
 
@@ -27,8 +31,9 @@ la carpeta `site/`. El HTML único y `build/` **no** se publican.
 ### 1. Un solo archivo HTML (sin servidor)
 
 Abre `ForenseLab.html` con doble clic (Chrome, Edge o Firefox). Lleva dentro
-la web, el emulador, el kernel, el initramfs y el caso, así que funciona desde
-`file://` y sin conexión. Pesa ~17 MB; la primera carga tarda unos segundos.
+la web, el emulador, el kernel, el initramfs de **las tres prácticas** y sus
+datos, así que funciona desde `file://` y sin conexión. Pesa ~26 MB; la
+primera carga tarda unos segundos.
 
 Si no quieres compilarlo, descárgalo ya generado desde la
 [Release v1.0.0](https://github.com/sergarb1/forense-lab/releases/tag/v1.0.0).
@@ -49,46 +54,51 @@ Sube el contenido de `site/` a cualquier hosting estático (GitHub Pages,
 Netlify, Cloudflare Pages…) y tendrás la PWA con botón "Instalar": guarda la
 app y la VM en caché (`sw.js`), por lo que después arranca sin conexión. El
 service worker necesita HTTPS (o `localhost`); desde `file://` se usa el HTML
-único. No hay servidor ni backend. Peso total: ~16 MB (`vmlinuz-virt` 10,4 MB
-+ `initrd.img` 3,4 MB + v86 2,4 MB).
+único. No hay servidor ni backend. Peso total: ~16 MB por práctica
+(`vmlinuz-virt` 10,4 MB compartido + initramfs ~3,4 MB + v86 2,4 MB).
 
-## Qué contiene el caso
+## Las prácticas
 
-Caso preparado del 15/12/2026 en `srv-prod-01`:
+| Práctica | Máquina | Contenido |
+|---|---|---|
+| `forense-01` · ¿Quién borró los datos? | `srv-prod-01` | Borrado, caídas y cadena de custodia sobre logs reales |
+| `linux-01` · Archivos, tipos y búsqueda | `lab-linux-01` | `ls`, `find`, `wc`, `du`, `tar` y enlaces sobre un árbol real |
+| `linux-02` · Permisos, procesos y red | `lab-linux-02` | Bit SUID, permisos 777, puerto abierto y crontab |
 
-| Evidencia | Archivo real en la VM |
-|---|---|
-| Conexiones SSH y `sudo` | `/var/log/auth.log` |
-| Arranques, apagados y cortes | `/var/log/syslog` |
-| Ruido de historiales | `/home/*/.bash_history` |
-| Huella de integridad | `sha256sum /var/log/auth.log` |
+Cada práctica tiene su initramfs y sus datos en dos JSON:
 
-Los logs son de solo lectura para `alumno` (root es el dueño, permisos 644).
+- `site/data/practices/<id>.json` — enunciado, retos, opciones de respuesta
+  y comandos rápidos (escrito a mano).
+- `site/data/cases/<id>.json` — la **verdad del terreno** (hashes y
+  respuestas), *calculada* por `build/make_scenario.py` a partir de lo que
+  construye el escenario: nunca se desincroniza.
 
-### Retos
+El orden del selector está en `site/data/catalog.json`. Añadir una práctica
+es añadir `build/scenarios/<id>.py` + su JSON + una línea en el catálogo:
+no hace falta tocar JavaScript (ver `AGENTS.md`).
 
-1. **¿Quién borró NoBorrar?** Usuario, hora, IP de origen y comando.
-2. **Caídas y apagado ordenado.** Qué usuario tenía sesión abierta en cada
-   corte abrupto y quién hizo el reinicio limpio (usuario y hora).
-3. **Cadena de custodia.** SHA-256 real de `/var/log/auth.log`.
+### Cómo se corrige
 
-Cada reto se corrige comparando lo que escribe el alumno con los datos del
-caso (`site/data/case.json`). El progreso y los borradores se guardan en
-`localStorage`.
+Cada campo define una regla declarativa (`eq` / `contains` / `regex` más
+transformaciones como `time`, `hash`, `perms`…) y el alumno responde
+**tocando la opción correcta**: sin teclado, sin escribir. El progreso y los
+borradores se guardan en `localStorage`, una entrada por práctica.
 
 ### Botones rápidos (móvil)
 
-`ls /var/log`, `Buscar NoBorrar`, `Apagados y arranques`, `Sesiones SSH`,
-`Historial carlos`, `Hash auth.log`, `Ayuda`. Cada botón envía el comando real
-a la VM.
+Cada práctica trae 7 botones que envían el comando real a la VM (`ls -la
+/var/log`, `grep …`, `find … | wc -l`, `sha256sum …`…). Con los retos
+abiertos, el terminal queda arriba y la hoja de retos abajo: se toca el
+comando, se lee la salida y se toca la respuesta sin cerrar nada.
 
-## Reconstruir el initramfs
+## Reconstruir las prácticas
 
 ```bash
-# Requisitos: rootfs de Alpine x86 3.20 ya extraído en build/rootfs
-#   alpine-minirootfs-3.20.9-x86.tar.gz
-python3 build/make_scenario.py
-# regenera build/rootfs, site/assets/initrd.img y site/data/case.json
+python3 build/make_scenario.py   # + id para solo una
+# extrae build/minirootfs32.tar.gz por práctica en build/work/<id>/rootfs
+# y regenera site/assets/initrd-<id>.img y site/data/cases/<id>.json
+python3 build/gen_sw.py          # sw.js con la caché actualizada
+python3 build/make_single.py     # ForenseLab.html al día
 ```
 
 El kernel usado es `vmlinuz-lts` de Alpine 3.20 x86 (32 bits; v86 no emula
@@ -108,14 +118,16 @@ x86-64) y arranca con `console=ttyS0 noapic nolapic`.
 
 ## Pruebas hechas
 
-- `node build/test_live.mjs`: el despliegue real en GitHub Pages
-  (<https://sergarb1.github.io/forense-lab/>) — arranque de la VM, comando real,
-  corrección de un reto, service worker activo con 14 ficheros en caché y
-  recarga sin red.
+- `node build/test_data.mjs`: validación estática (~1 s) — cada reto es
+  resoluble con la regla real, cada plantilla `{{…}}` resuelve, hay una sola
+  opción correcta por campo y el service worker cubre todo `site/`.
 - `node build/test_flow.mjs`: arranque de la VM, botones rápidos reales,
-  bloqueo de escritura en `/var/log`, corrección de los 3 retos y progreso
-  final `3 / 3`.
+  bloqueo de escritura en `/var/log`, corrección de los 3 retos con chips
+  tocables y progreso final `3 / 3`.
 - `node build/test_single.mjs`: `ForenseLab.html` abierto desde `file://`
   arranca, ejecuta un comando real y corrige un reto.
 - `node build/test_pwa.mjs`: manifest e iconos válidos, service worker activo
-  con 14 ficheros en caché y recarga sin red con la VM en marcha.
+  con 31 ficheros en caché y recarga sin red con la VM en marcha.
+- `node build/test_live.mjs`: el despliegue real en GitHub Pages
+  (<https://sergarb1.github.io/forense-lab/>) — arranque, comando real,
+  corrección por chip, service worker y recarga sin red.

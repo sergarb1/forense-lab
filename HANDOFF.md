@@ -34,14 +34,12 @@ donde se hacen prácticas de Linux y forense. Tres prácticas publicadas:
 
 ## Pendiente / siguiente
 
-1. **Subir el asset actualizado** de `ForenseLab.html` a la Release v1.0.0
-   (cambió al añadir las prácticas nuevas):
-   `gh release upload v1.0.0 ForenseLab.html --clobber`
-2. `build/test_live.mjs`: revisar que las aserciones sigan válidas con el
-   SW nuevo (31 ficheros en caché, no 14) y volver a correrlo contra Pages.
-3. Ideas sin empezar: cuarta práctica (procesos/red más profunda), pistas
+1. ✅ `ForenseLab.html` (26.4 MB, 3 prácticas) subido a la Release v1.0.0.
+2. ✅ `build/test_live.mjs` actualizado a las rutas nuevas y en verde contra
+   Pages (SW con 31 ficheros, corrección por chip, offline).
+3. ✅ README actualizado al catálogo de prácticas y al uso sin teclado.
+4. Ideas sin empezar: cuarta práctica (procesos/red más profunda), pistas
    progresivas, puntuación, traducción, modo oscuro en el panel.
-4. README: añadir la sección de "prácticas" y el cambio a uso sin teclado.
 
 ## Comandos rápidos
 
