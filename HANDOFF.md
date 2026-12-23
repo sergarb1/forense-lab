@@ -12,11 +12,12 @@ donde se hacen prácticas de Linux y forense. Tres prácticas publicadas:
 | `forense-01` | ¿Quién borró los datos? (srv-prod-01) | Intermedio | 3 |
 | `linux-01` | Archivos, tipos y búsqueda (lab-linux-01) | Inicial | 5 |
 | `linux-02` | Permisos, procesos y red (lab-linux-02) | Intermedio | 5 |
+| `linux-03` | Procesos, usuarios y sesiones (lab-linux-03) | Intermedio | 5 |
 
 ## Hecho y verificado (todo en verde)
 
 - **Catálogo de prácticas** con selector (`#forense-01`, `#linux-01`,
-  `#linux-02` en la URL) y atajos en el manifest de la PWA.
+  `#linux-02`, `#linux-03` en la URL) y atajos en el manifest de la PWA.
 - **Código troceado**: `site/app.js` (464 líneas) → 10 módulos en `site/js/`
   con namespace `window.FL` (scripts clásicos, sin ES modules).
 - **Datos declarativos**: enunciado/retos en `site/data/practices/<id>.json`,
@@ -24,7 +25,7 @@ donde se hacen prácticas de Linux y forense. Tres prácticas publicadas:
   `build/make_scenario.py`.
 - **`build/gen_sw.py`**: genera `site/sw.js` con la lista de caché y un hash
   de contenido (invalidación automática de la caché al cambiar algo).
-- **`build/make_single.py`**: `ForenseLab.html` con las 3 prácticas (26.4 MB).
+- **`build/make_single.py`**: `ForenseLab.html` con las 4 prácticas (30.7 MB).
 - **Tests**: `test_data` (estático), `test_flow` (navegador, 3/3 retos),
   `test_single` (file://), `test_pwa` (offline), `test_live` (Pages real).
 - **Móvil sin teclado**: chips tocables en todos los retos, vista dividida
@@ -39,9 +40,20 @@ donde se hacen prácticas de Linux y forense. Tres prácticas publicadas:
   "💡 Trucos y consejos" con consejos de uso + trucos de Linux por práctica.
 - Escenarios nuevos verificados **en la VM real** con `build/probe.mjs`.
 
+## Práctica nueva linux-03 (23/12/2026)
+
+- Escenario `build/scenarios/linux_03.py` + `site/data/practices/linux-03.json`
+  + línea en el catálogo. Verificado en la VM real con `build/probe.mjs
+  "#linux-03" ...` y con `test_data` (5 retos resolubles, chips válidos).
+- `build/probe.mjs` acepta `#<id>` como primer argumento para elegir práctica.
+- `sw.js` (34 ficheros) y `ForenseLab.html` regenerados; `test_flow`,
+  `test_single` y `test_pwa` en verde.
+- Pendiente: subir el `ForenseLab.html` nuevo a la Release y actualizar
+  `test_live` si se añade linux-03.
+
 ## Pendiente / siguiente
 
-1. ✅ `ForenseLab.html` (26.4 MB, 3 prácticas) subido a la Release v1.0.0.
+1. `ForenseLab.html` (30.7 MB, 4 prácticas) regenerado; falta subirlo a la Release v1.0.0 (el asset actual tiene 3).
 2. ✅ `build/test_live.mjs` actualizado a las rutas nuevas y en verde contra
    Pages (SW con 31 ficheros, corrección por chip, offline).
 3. ✅ README actualizado al catálogo de prácticas y al uso sin teclado.

@@ -31,7 +31,7 @@ build/  →  genera  →  site/  →  GitHub Pages  →  https://sergarb1.github
   lo exigen.
 - **`build/gen_sw.py`** — genera `site/sw.js` con la lista de caché y un hash
   de contenido. Ejecutar tras **cualquier** cambio en `site/`.
-- **`build/make_single.py`** — genera `ForenseLab.html` (26 MB, 3 prácticas
+- **`build/make_single.py`** — genera `ForenseLab.html` (31 MB, 4 prácticas
   embebidas; fuera de git, se publica como asset de la Release).
 
 ## Reglas que no se rompen

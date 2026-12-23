@@ -6,8 +6,8 @@ Prácticas **reales** de Linux y forense en el navegador, al estilo de SQLab
 pero con un Linux de verdad dentro de la página.
 
 - Hay un **catálogo de prácticas** con selector (botón *Prácticas*): caso
-  forense en `srv-prod-01`, árbol de ficheros en `lab-linux-01` y auditoría
-  de permisos/red en `lab-linux-02`.
+  forense en `srv-prod-01`, árbol de ficheros en `lab-linux-01`, auditoría
+  de permisos/red en `lab-linux-02` y procesos/usuarios en `lab-linux-03`.
 - No hay tests ni preguntas tipo test: se investiga con **comandos reales**
   (`ls`, `grep`, `find`, `awk`, `sha256sum`, `tar`…) sobre archivos reales de
   una VM Alpine (kernel 6.6 i686) que corre dentro de la página con
@@ -31,8 +31,8 @@ la carpeta `site/`. El HTML único y `build/` **no** se publican.
 ### 1. Un solo archivo HTML (sin servidor)
 
 Abre `ForenseLab.html` con doble clic (Chrome, Edge o Firefox). Lleva dentro
-la web, el emulador, el kernel, el initramfs de **las tres prácticas** y sus
-datos, así que funciona desde `file://` y sin conexión. Pesa ~26 MB; la
+la web, el emulador, el kernel, el initramfs de **las cuatro prácticas** y sus
+datos, así que funciona desde `file://` y sin conexión. Pesa ~31 MB; la
 primera carga tarda unos segundos.
 
 Si no quieres compilarlo, descárgalo ya generado desde la
@@ -64,6 +64,7 @@ service worker necesita HTTPS (o `localhost`); desde `file://` se usa el HTML
 | `forense-01` · ¿Quién borró los datos? | `srv-prod-01` | Borrado, caídas y cadena de custodia sobre logs reales |
 | `linux-01` · Archivos, tipos y búsqueda | `lab-linux-01` | `ls`, `find`, `wc`, `du`, `tar` y enlaces sobre un árbol real |
 | `linux-02` · Permisos, procesos y red | `lab-linux-02` | Bit SUID, permisos 777, puerto abierto y crontab |
+| `linux-03` · Procesos, usuarios y sesiones | `lab-linux-03` | Procesos de root e invitado, shell `nologin`, grupos e historial |
 
 Cada práctica tiene su initramfs y sus datos en dos JSON:
 

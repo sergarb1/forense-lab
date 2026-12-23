@@ -5,14 +5,15 @@
    mano: vuelve a ejecutar ese script si cambia el contenido del sitio. */
 "use strict";
 
-const CACHE = "forenselab-37569d33ce";
+const CACHE = "forenselab-adc7f29fca";
 
-/* 31 ficheros: la web, las prácticas y la VM completa. */
+/* 34 ficheros: la web, las prácticas y la VM completa. */
 const CORE = [
   "./",
   "assets/initrd-forense-01.img",
   "assets/initrd-linux-01.img",
   "assets/initrd-linux-02.img",
+  "assets/initrd-linux-03.img",
   "assets/libv86.js",
   "assets/seabios.bin",
   "assets/v86.wasm",
@@ -21,10 +22,12 @@ const CORE = [
   "data/cases/forense-01.json",
   "data/cases/linux-01.json",
   "data/cases/linux-02.json",
+  "data/cases/linux-03.json",
   "data/catalog.json",
   "data/practices/forense-01.json",
   "data/practices/linux-01.json",
   "data/practices/linux-02.json",
+  "data/practices/linux-03.json",
   "icon-192.png",
   "icon-512.png",
   "index.html",

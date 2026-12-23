@@ -1,0 +1,24 @@
+{
+  "id": "linux-03",
+  "hashes": {},
+  "answers": {
+    "servicio": {
+      "proceso": "nc -l -p 4444",
+      "usuario": "invitado",
+      "puerto_admin": 9999
+    },
+    "passwd": {
+      "nologin": "servicios",
+      "nologin_count": 14
+    },
+    "grupos": {
+      "operador": "staff"
+    },
+    "historial": {
+      "fichero": "/etc/invitado.conf"
+    },
+    "config": {
+      "modo": "abierto"
+    }
+  }
+}

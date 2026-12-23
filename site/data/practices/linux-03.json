@@ -1,0 +1,146 @@
+{
+  "id": "linux-03",
+  "title": "Procesos, usuarios y sesiones",
+  "shortTitle": "lab-linux-03",
+  "subtitle": "Auditoría de sistemas · lab-linux-03",
+  "category": "Sistemas",
+  "level": "Intermedio",
+  "duration": "20 min",
+  "icon": "⚙️",
+  "summary": "Dos servicios corriendo, un usuario sin shell y un historial que delata al autor.",
+  "hostname": "lab-linux-03",
+  "panelTitle": "Retos",
+  "panelSub": "Toca un comando, lee la salida y elige la respuesta.",
+  "intro": "<p><strong>Auditoría:</strong> alguien dejó dos procesos corriendo en este sistema, uno de ellos como un usuario que no debería tener sesión. Toca los comandos y elige la respuesta: <strong>no hace falta escribir nada</strong>.</p>",
+  "rule": "no mates procesos ni cambies usuarios: solo audita.",
+  "doneMessage": "Has identificado el proceso oculto, su autor, el usuario sin shell, su grupo y el fichero que editó.",
+  "tips": [
+    "<code>ps</code> muestra PID, <strong>usuario</strong> y comando de todos los procesos: ahí ves quién lanza cada cosa.",
+    "<code>netstat -tln</code> lista los puertos en escucha; combínalo con <code>ps</code> para saber qué proceso atiende cada puerto.",
+    "<code>grep -n</code> añade el número de línea: <code>grep -n modo /etc/invitado.conf</code>.",
+    "Un usuario con shell <code>/sbin/nologin</code> existe en <code>/etc/passwd</code> pero no puede entrar: es una cuenta de servicio.",
+    "El historial (<code>~/.bash_history</code>) es la memoria de lo que alguien tecleó: <code>cat</code> y ya."
+  ],
+  "quick": [
+    { "label": "Procesos", "cmd": "ps" },
+    { "label": "Puertos abiertos", "cmd": "netstat -tln" },
+    { "label": "Usuarios y shells", "cmd": "cat /etc/passwd" },
+    { "label": "Grupos de operador", "cmd": "grep operador /etc/group" },
+    { "label": "Historial invitado", "cmd": "cat /home/invitado/.bash_history" },
+    { "label": "Configuración", "cmd": "cat /etc/invitado.conf" },
+    { "label": "Ayuda", "cmd": "cat /etc/motd" }
+  ],
+  "challenges": [
+    {
+      "key": "servicio",
+      "title": "1 · El servicio oculto del 4444",
+      "tag": "Procesos",
+      "desc": "<code>netstat -tln</code> muestra dos puertos en escucha: el <strong>9999</strong> lo levantó root y el <strong>4444</strong> alguien más. ¿Qué comando corre en el 4444 y quién lo lanzó?",
+      "hints": [
+        "Los puertos los ves con <code>netstat -tln</code>, pero quién corre cada cosa lo dice <code>ps</code> (columna <strong>USER</strong>).",
+        "<code>ps</code> → busca la línea <code>invitado</code> con <code>nc -l -p 4444</code>. El otro <code>nc</code> (puerto 9999) es de root y no vale."
+      ],
+      "solution": "El puerto 4444 lo atiende <code>{{answers.servicio.proceso}}</code>, lanzado por <strong>{{answers.servicio.usuario}}</strong>. En <code>ps</code> la columna USER es <code>invitado</code>; el <code>nc -l -p {{answers.servicio.puerto_admin}}</code> es de root.",
+      "fields": [
+        {
+          "name": "proceso",
+          "label": "Comando que atiende el puerto 4444",
+          "options": [
+            "nc -l -p 4444",
+            "nc -l -p 9999",
+            "httpd -p 4444",
+            "nc -l -p 4444 -e /bin/sh"
+          ],
+          "check": { "type": "eq", "path": "answers.servicio.proceso", "transforms": ["lower", "collapse"] }
+        },
+        {
+          "name": "usuario",
+          "label": "Usuario que lo lanzó",
+          "options": ["root", "invitado", "alumno", "operador"],
+          "check": { "type": "eq", "path": "answers.servicio.usuario", "transforms": ["lower", "collapse"] }
+        }
+      ]
+    },
+    {
+      "key": "nologin",
+      "title": "2 · El usuario que no puede entrar",
+      "tag": "Usuarios",
+      "desc": "Hay una cuenta de servicio cuyo shell es <code>/sbin/nologin</code>: existe en el sistema pero no puede iniciar sesión. ¿Cómo se llama?",
+      "hints": [
+        "La shell de cada usuario está en el <strong>último campo</strong> de <code>/etc/passwd</code> (separado por <code>:</code>).",
+        "<code>grep nologin /etc/passwd</code> → te devuelve la línea entera; el usuario es lo que hay antes del primer <code>:</code>."
+      ],
+      "solution": "Es <code>{{answers.passwd.nologin}}</code>, con shell <code>/sbin/nologin</code>. Se busca con <code>grep nologin /etc/passwd</code> o mirando la última columna de cada línea.",
+      "fields": [
+        {
+          "name": "usuario",
+          "label": "Usuario con shell nologin",
+          "options": ["servicios", "nobody", "daemon", "alumno"],
+          "check": { "type": "eq", "path": "answers.passwd.nologin", "transforms": ["lower", "collapse"] }
+        }
+      ]
+    },
+    {
+      "key": "grupos",
+      "title": "3 · El grupo de operador",
+      "tag": "Grupos",
+      "desc": "El usuario <code>operador</code> está metido en un grupo de mantenimiento. ¿Cuál es?",
+      "hints": [
+        "<code>/etc/group</code> tiene una línea por grupo: <code>grupo:x:gid:miembro1,miembro2</code>. Los miembros van en el <strong>cuarto campo</strong>.",
+        "<code>grep operador /etc/group</code> → saldrán dos líneas: una es su grupo primario (la suya) y otra la que buscas, donde aparece como miembro."
+      ],
+      "solution": "Pertenece a <code>{{answers.grupos.operador}}</code>: en <code>grep operador /etc/group</code> aparece como miembro (<code>staff:x:50:operador</code>), no como dueño de su propia línea.",
+      "fields": [
+        {
+          "name": "grupo",
+          "label": "Grupo de mantenimiento",
+          "options": ["staff", "sudo", "wheel", "users"],
+          "check": { "type": "eq", "path": "answers.grupos.operador", "transforms": ["lower", "collapse"] }
+        }
+      ]
+    },
+    {
+      "key": "historial",
+      "title": "4 · Qué fichero editó el invitado",
+      "tag": "Huellas",
+      "desc": "El usuario <code>invitado</code> dejó un historial en su casa. ¿Qué fichero de configuración abrió con <code>vi</code>?",
+      "hints": [
+        "El historial está en <code>/home/&lt;usuario&gt;/.bash_history</code>: una línea por comando, en orden.",
+        "<code>cat /home/invitado/.bash_history</code> → busca la línea que empieza por <code>vi</code>."
+      ],
+      "solution": "Editó <code>{{answers.historial.fichero}}</code> (<code>vi {{answers.historial.fichero}}</code> en su historial) y después le puso permisos 666.",
+      "fields": [
+        {
+          "name": "fichero",
+          "label": "Fichero editado con vi",
+          "options": [
+            "/etc/invitado.conf",
+            "/etc/passwd",
+            "/home/invitado/.profile",
+            "/etc/shadow"
+          ],
+          "check": { "type": "eq", "path": "answers.historial.fichero", "transforms": ["lower", "path"] }
+        }
+      ]
+    },
+    {
+      "key": "config",
+      "title": "5 · La variable modo",
+      "tag": "Configuración",
+      "desc": "En ese fichero de configuración hay una variable llamada <code>modo</code>. ¿Qué valor tiene?",
+      "hints": [
+        "Es un fichero de texto con líneas <code>clave=valor</code>: léelo entero con <code>cat</code>.",
+        "<code>grep modo /etc/invitado.conf</code> → lo que hay después del <code>=</code> es la respuesta."
+      ],
+      "solution": "La variable es <code>modo={{answers.config.modo}}</code>. Se lee con <code>cat</code>, <code>grep</code> o <code>cut -d= -f2</code>.",
+      "fields": [
+        {
+          "name": "valor",
+          "label": "Valor de la variable modo",
+          "options": ["abierto", "cerrado", "privado", "4444"],
+          "check": { "type": "eq", "path": "answers.config.modo", "transforms": ["lower", "collapse"] }
+        }
+      ]
+    }
+  ]
+}
