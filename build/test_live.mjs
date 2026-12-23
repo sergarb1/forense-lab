@@ -26,14 +26,16 @@ await new Promise((r) => setTimeout(r, 2500));
 const out = await page.$eval("#terminal", (el) => el.textContent);
 console.log("comando real ok:", out.includes("rm -rf /opt/datos_criticos/NoBorrar") && out.includes("carlos.ruiz"));
 
-// 3. Corrección de un reto
-const hash = await page.evaluate(async () => (await (await fetch("data/case.json")).json()).hashes["auth.log"]);
+// 3. Corrección de un reto (respuesta por chip, sin escribir)
+const hash = await page.evaluate(async () =>
+  (await (await fetch("data/cases/forense-01.json")).json()).hashes["auth.log"]);
 await page.click("#open-challenges");
-await new Promise((r) => setTimeout(r, 300));
+await new Promise((r) => setTimeout(r, 400));
 await page.evaluate((hash) => {
-  const inp = document.querySelector('input[data-reto="custodia"][data-field="hash"]');
-  inp.value = hash;
-  inp.dispatchEvent(new Event("input", { bubbles: true }));
+  const chip = document.querySelector(
+    `.opt[data-reto="custodia"][data-field="hash"][data-value="${CSS.escape(hash)}"]`);
+  if (!chip) throw new Error("chip del hash no encontrado");
+  chip.click();
 }, hash);
 await page.click('[data-check="custodia"]');
 await new Promise((r) => setTimeout(r, 400));
